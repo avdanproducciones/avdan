@@ -22,6 +22,11 @@ interface ProjectCategory {
   items: GalleryItem[];
 }
 
+interface GalleryHistory {
+  category: string;
+  item?: string;
+}
+
 const DEMO_CATEGORIES: Array<{ name: string; media: ProjectMedia }> = [
   { name: 'Video', media: 'video' },
   { name: 'Fotografia', media: 'photo' },
@@ -105,16 +110,66 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
   const categoryOpener = useRef<HTMLButtonElement>(null);
   const itemOpener = useRef<HTMLButtonElement>(null);
   const animateNextItem = useRef(false);
+  const historyPending = useRef(false);
+  const selectedGalleryEntry = useRef<GalleryHistory | undefined>(undefined);
+  const [galleryScrolled, setGalleryScrolled] = useState(false);
 
   useEffect(() => {
     if (!selectedCategory) return;
     const node = dialogContentRef.current;
     if (node) {
       node.scrollTop = 0;
+      setGalleryScrolled(false);
       setSwipeHint(selectedCategory.items.length > 6 && node.scrollHeight > node.clientHeight + 8);
     }
   }, [selectedCategory]);
   const categories = buildCategories(projects);
+
+  useEffect(() => {
+    const url = location.href;
+    const restore = (gallery?: GalleryHistory) => {
+      selectedGalleryEntry.current = gallery;
+      const category = buildCategories(projects).find(({ name }) => name === gallery?.category) ?? null;
+      setSelectedCategory(category);
+      setSelectedItem(category?.items.find(({ id }) => id === gallery?.item) ?? null);
+    };
+    if (history.state?.portfolioGallery) restore(history.state.portfolioGallery);
+
+    const onPopState = (event: PopStateEvent) => {
+      const next = event.state?.portfolioGallery as GalleryHistory | undefined;
+      if (location.href !== url) return;
+      if (!next && !selectedGalleryEntry.current) return;
+      event.stopImmediatePropagation();
+      historyPending.current = false;
+      restore(next);
+    };
+    // The gallery entries share the page URL and belong to the island, not ClientRouter.
+    window.addEventListener('popstate', onPopState, true);
+    return () => window.removeEventListener('popstate', onPopState, true);
+  }, [projects]);
+
+  useLayoutEffect(() => {
+    const entry = history.state?.portfolioGallery as GalleryHistory | undefined;
+    if (!entry || !selectedCategory || Boolean(entry.item) !== Boolean(selectedItem)) return;
+    if (entry.category === selectedCategory.name && entry.item === selectedItem?.id) return;
+    history.replaceState({
+      ...history.state,
+      portfolioGallery: { category: selectedCategory.name, item: selectedItem?.id },
+    }, '');
+  }, [selectedCategory, selectedItem]);
+
+  function openGalleryLayer(entry: GalleryHistory) {
+    if (historyPending.current) return false;
+    history.pushState({ ...history.state, portfolioGallery: entry }, '');
+    selectedGalleryEntry.current = entry;
+    return true;
+  }
+
+  function closeGalleryLayer() {
+    if (historyPending.current || !history.state?.portfolioGallery) return;
+    historyPending.current = true;
+    history.back();
+  }
 
   // Cada capa modal retiene el foco y restaura la capa anterior al cerrarse.
   useLayoutEffect(() => {
@@ -186,8 +241,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
         return;
       }
       if (event.key !== 'Escape') return;
-      if (selectedItem) setSelectedItem(null);
-      else setSelectedCategory(null);
+      closeGalleryLayer();
     };
 
     document.addEventListener('keydown', closeOnEscape);
@@ -265,6 +319,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
         key={key}
         tabIndex={tabIndex}
         onClick={(event) => {
+          if (!openGalleryLayer({ category: category.name })) return;
           categoryOpener.current = event.currentTarget;
           setSelectedCategory(category);
         }}
@@ -305,12 +360,15 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
       </div>
 
       {selectedCategory && typeof document !== 'undefined' && createPortal(
-        <div className="category-dialog" role="dialog" aria-modal="true" aria-labelledby="category-dialog-title" onClick={() => setSelectedCategory(null)}>
+        <div className="category-dialog" role="dialog" aria-modal="true" aria-labelledby="category-dialog-title" onClick={closeGalleryLayer}>
           <button className="item-dialog__nav item-dialog__nav--previous category-dialog__side" type="button" onClick={(event) => { event.stopPropagation(); moveCategory(-1); }} aria-label="Categoría anterior"><span aria-hidden="true">‹</span></button>
-          <div className="category-dialog__content" ref={dialogContentRef} onScroll={() => swipeHint && setSwipeHint(false)} onClick={(event) => event.stopPropagation()}>
-            <header className="category-dialog__header">
+          <div className="category-dialog__content" ref={dialogContentRef} onScroll={(event) => {
+            setGalleryScrolled(event.currentTarget.scrollTop > 0);
+            if (swipeHint) setSwipeHint(false);
+          }} onClick={(event) => event.stopPropagation()}>
+            <header className={`category-dialog__header${galleryScrolled ? ' is-scrolled' : ''}`}>
               <h3 id="category-dialog-title">{selectedCategory.name}</h3>
-              <button className="category-dialog__close" type="button" onClick={() => { setSelectedItem(null); setSelectedCategory(null); }} aria-label="Cerrar galería">
+              <button className="category-dialog__close" type="button" onClick={closeGalleryLayer} aria-label="Cerrar galería">
                 <span aria-hidden="true">×</span>
               </button>
               {categories.length > 1 && <p className="popup-swipe-hint">Desliza hacia los lados para cambiar de categoría</p>}
@@ -318,6 +376,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
             <div className="category-dialog__gallery" key={selectedCategory.name}>
               {selectedCategory.items.map((item, index) => (
                 <button className="category-dialog__item" type="button" key={item.id} onClick={(event) => {
+                  if (!openGalleryLayer({ category: selectedCategory.name, item: item.id })) return;
                   itemOpener.current = event.currentTarget;
                   setSelectedItem(item);
                 }} aria-label={`Abrir ${item.title}`}>
@@ -340,11 +399,11 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
       )}
 
       {selectedItem && selectedCategory && typeof document !== 'undefined' && createPortal(
-        <div className="item-dialog" ref={itemDialogRef} role="dialog" aria-modal="true" aria-label={selectedItem.title} onClick={() => setSelectedItem(null)}>
+        <div className="item-dialog" ref={itemDialogRef} role="dialog" aria-modal="true" aria-label={selectedItem.title} onClick={closeGalleryLayer}>
           <div className="item-dialog__content" onClick={(event) => event.stopPropagation()}>
             <div className="image-dialog__header">
               {selectedCategory.items.length > 1 && <p className="popup-swipe-hint">Desliza para cambiar de foto</p>}
-              <button className="image-dialog__close" type="button" onClick={() => setSelectedItem(null)} aria-label="Cerrar trabajo">
+              <button className="image-dialog__close" type="button" onClick={closeGalleryLayer} aria-label="Cerrar trabajo">
                 <span aria-hidden="true">×</span>
               </button>
             </div>
@@ -353,7 +412,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
                 <span aria-hidden="true">‹</span>
               </button>
               {selectedItem.src ? (
-                <ZoomImage key={selectedItem.id} src={selectedItem.src} alt={selectedItem.title} onOutside={() => setSelectedItem(null)} />
+                <ZoomImage key={selectedItem.id} src={selectedItem.src} alt={selectedItem.title} onOutside={closeGalleryLayer} />
               ) : (
                 <div className="portfolio-slot-dialog__preview" aria-hidden="true">
                   <span>+</span>

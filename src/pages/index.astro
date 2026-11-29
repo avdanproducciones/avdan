@@ -80,10 +80,48 @@ import heroPoster from '../../public/media/video/hcbyyc0O8Ng.jpg';
   let apiFailed = false;
   let pausePending = false;
   let heroTimeout: number | undefined;
-  const mobileVideos = window.matchMedia('(max-width: 900px)');
+  const mobileVideos = window.matchMedia('(max-width: 900px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px)');
   const inlinePlayers = new Map<HTMLIFrameElement, YouTubePlayer>();
   const readyInlinePlayers = new Set<HTMLIFrameElement>();
   const observedInlineVideos = new WeakSet<HTMLIFrameElement>();
+  const fullscreenElement = () => document.fullscreenElement ??
+    (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement;
+  let inlineScroll = { left: window.scrollX, top: window.scrollY };
+  let fullscreenPlayback: { iframe: HTMLIFrameElement; scroll: typeof inlineScroll } | undefined;
+  let restoringInlineScroll = false;
+  let restoreFrame = 0;
+
+  const rememberInlineScroll = () => {
+    if (fullscreenElement() || fullscreenPlayback || restoringInlineScroll) return;
+    inlineScroll = { left: window.scrollX, top: window.scrollY };
+  };
+
+  const onFullscreenChange = () => {
+    const fullscreen = fullscreenElement();
+    if (fullscreen instanceof HTMLIFrameElement && fullscreen.matches('[data-inline-youtube-id]')) {
+      fullscreenPlayback ??= { iframe: fullscreen, scroll: inlineScroll };
+      return;
+    }
+    if (fullscreen || !fullscreenPlayback) return;
+    const { iframe, scroll } = fullscreenPlayback;
+    fullscreenPlayback = undefined;
+    if (!iframe.isConnected) return;
+    restoringInlineScroll = true;
+    // Restore after the browser has put the iframe and viewport back in the page.
+    restoreFrame = requestAnimationFrame(() => {
+      restoreFrame = requestAnimationFrame(() => {
+        if (iframe.isConnected && !fullscreenElement()) {
+          window.scrollTo({ ...scroll, behavior: 'instant' });
+          inlineScroll = scroll;
+        }
+        restoringInlineScroll = false;
+        syncInlineVideos();
+      });
+    });
+  };
+  window.addEventListener('scroll', rememberInlineScroll, { passive: true });
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
   const pauseHeroVideo = () => {
     if (!document.querySelector('.hero-video__player[src]')) return;
@@ -192,6 +230,7 @@ import heroPoster from '../../public/media/video/hcbyyc0O8Ng.jpg';
   };
 
   const syncInlineVideos = () => {
+    if (fullscreenElement()?.matches('[data-inline-youtube-id]') || fullscreenPlayback || restoringInlineScroll) return;
     if (mobileVideos.matches) {
       document.querySelectorAll<HTMLDialogElement>('.portfolio-slot-dialog[data-group="video"][open]')
         .forEach((dialog) => dialog.close());
@@ -306,7 +345,8 @@ import heroPoster from '../../public/media/video/hcbyyc0O8Ng.jpg';
     iframe.hidden = false;
     iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     inlineButton!.hidden = true;
-    iframe.focus();
+    iframe.focus({ preventScroll: true });
+    rememberInlineScroll();
     void setupInlineVideo(iframe);
   });
   void startHeroVideo();
@@ -314,6 +354,9 @@ import heroPoster from '../../public/media/video/hcbyyc0O8Ng.jpg';
   document.addEventListener('astro:page-load', startHeroVideo);
   document.addEventListener('astro:page-load', syncInlineVideos);
   document.addEventListener('astro:before-swap', () => {
+    cancelAnimationFrame(restoreFrame);
+    fullscreenPlayback = undefined;
+    restoringInlineScroll = false;
     window.clearTimeout(heroTimeout);
     player?.destroy();
     inlinePlayers.forEach((inlinePlayer) => inlinePlayer.destroy());
