@@ -28,9 +28,9 @@ import heroPoster from '../../public/media/video/hcbyyc0O8Ng.jpg';
       <a class="hero-video__fallback" href="https://www.youtube.com/watch?v=hcbyyc0O8Ng" target="_blank" rel="noopener noreferrer" hidden>Ver en YouTube <span aria-hidden="true">↗</span></a>
       <noscript><a class="hero-video__fallback" href="https://www.youtube.com/watch?v=hcbyyc0O8Ng" target="_blank" rel="noopener noreferrer">Ver en YouTube <span aria-hidden="true">↗</span></a></noscript>
     </div>
-    <a class="scroll-cue" href="#seleccion" aria-label="Bajar a la selección de trabajos">
+    <button type="button" class="scroll-cue" data-scroll-to="seleccion" aria-controls="seleccion" aria-label="Bajar a la selección de trabajos">
       <span aria-hidden="true"></span>
-    </a>
+    </button>
   </section>
   <section class="page home-page">
     <PortfolioSlots />
@@ -84,16 +84,6 @@ import heroPoster from '../../public/media/video/hcbyyc0O8Ng.jpg';
   const inlinePlayers = new Map<HTMLIFrameElement, YouTubePlayer>();
   const readyInlinePlayers = new Set<HTMLIFrameElement>();
   const observedInlineVideos = new WeakSet<HTMLIFrameElement>();
-
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target?.closest('.hero-video .scroll-cue') || location.hash !== '#seleccion') return;
-    const section = document.getElementById('seleccion');
-    if (!section) return;
-    event.preventDefault();
-    section.scrollIntoView();
-  });
 
   const pauseHeroVideo = () => {
     if (!document.querySelector('.hero-video__player[src]')) return;
