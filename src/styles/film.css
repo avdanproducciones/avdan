@@ -267,14 +267,6 @@ body { overflow-x: clip; }
   .garland__item:hover .garland__swing, .garland__item:focus-visible .garland__swing { animation: none; }
   html.reveal-enabled .garland[data-reveal] { opacity: 1; transform: none; }
   .garland__item.is-developing:not(.is-developed) .garland__photo img { filter: none; }
-  .home-page .portfolio-grid { gap: 36px; grid-template-columns: minmax(0, 1fr); }
-  .portfolio-slot--video .portfolio-slot__frame, .portfolio-slot--large .portfolio-slot__frame { aspect-ratio: 16 / 9; padding: 0; }
-  .portfolio-slot--video .portfolio-slot__frame::before, .portfolio-slot--video .portfolio-slot__frame::after { content: none; }
-  .portfolio-slot--video .portfolio-slot__trigger { display: none; }
-  .portfolio-slot__inline { display: block; }
-  .portfolio-slot__inline-player { aspect-ratio: 16 / 9; background: #000; border: 0; display: block; min-height: 200px; width: 100%; }
-  .portfolio-slot__inline .portfolio-slot__caption { color: var(--bone); margin: 0; }
-
   .home-page .work-section { padding: 30px 16px; }
   html.reveal-enabled .home-page .work-section > div[data-reveal]:not(.section-heading) { opacity: 1; transform: none; }
   .carousel--categories { display: none; }
@@ -312,6 +304,16 @@ body { overflow-x: clip; }
 @media (min-width: 901px) { .category-list { display: none; } }
 .popup-swipe-hint { display: none; }
 @media (max-width: 900px) { .popup-swipe-hint:not([hidden]) { display: block; } }
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .home-page .portfolio-grid { gap: 36px; grid-template-columns: minmax(0, 1fr); }
+  .portfolio-slot--video .portfolio-slot__frame, .portfolio-slot--large .portfolio-slot__frame { aspect-ratio: 16 / 9; padding: 0; }
+  .portfolio-slot--video .portfolio-slot__frame::before, .portfolio-slot--video .portfolio-slot__frame::after { content: none; }
+  .portfolio-slot--video .portfolio-slot__trigger { display: none; }
+  .portfolio-slot__inline { display: block; }
+  .portfolio-slot__inline-player { aspect-ratio: 16 / 9; background: #000; border: 0; display: block; min-height: 200px; width: 100%; }
+  .portfolio-slot__inline .portfolio-slot__caption { color: var(--bone); margin: 0; }
+}
 
 /* Cuarto oscuro: bombillas rojas, luz de seguridad y cartel */
 .home-page .hero-feature, .home-page .work-section, .home-page .portfolio-slots { position: relative; }
@@ -474,6 +476,18 @@ html.reveal-enabled [data-reveal].is-visible { transform: none; }
 @media (max-width: 900px) {
   .category-dialog__content { max-height: 100svh; }
   .category-dialog__swipe { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .category-dialog { padding: 0; }
+  .category-dialog__content { height: 100dvh; max-height: 100dvh; padding: 0; }
+  .category-dialog__header { background: var(--room); margin: 0; padding: 8px 16px; position: sticky; top: 0; z-index: 2; }
+  .category-dialog__header.is-scrolled { visibility: hidden; }
+  .category-dialog__swipe, .item-dialog .popup-swipe-hint:not([hidden]) { display: none; }
+  .item-dialog { padding: 0; }
+  .item-dialog__content { max-width: none; }
+  .item-dialog__content > .image-dialog__header { inset: 0 0 auto; padding: 8px; position: absolute; z-index: 2; }
+  .item-dialog .zoom-frame img { max-height: 100dvh; }
 }
 
 /* Logo sin animacion al pasar el cursor */

@@ -185,6 +185,24 @@ import "../styles/views.css";
     }
   }
 
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+    .policies__hero {
+      --lock-column: clamp(88px, 22vw, 200px);
+      grid-template-columns: minmax(0, 1fr) var(--lock-column);
+    }
+
+    .policies h1 {
+      font-size: clamp(24px, 5vw, 48px);
+    }
+
+    .policies__lock {
+      align-self: center;
+      justify-self: center;
+      transform: rotate(6deg);
+      width: 82%;
+    }
+  }
+
   @media (max-width: 900px) {
     .page.policies {
       padding-top: clamp(48px, 9vw, 108px);
@@ -193,10 +211,6 @@ import "../styles/views.css";
     .policies .interior-hero,
     .policies .hero-copy {
       min-height: 0;
-    }
-
-    .policies .scroll-cue {
-      display: none;
     }
 
     .policies h1 {
@@ -228,6 +242,43 @@ import "../styles/views.css";
     .policies .about-story p {
       color: #d0cfc4;
       margin: 0;
+    }
+  }
+
+  @media (max-width: 900px) and (orientation: portrait) {
+    .page.policies {
+      --policy-hero-top: clamp(16px, 5svh, 48px);
+      padding-top: var(--policy-hero-top);
+    }
+
+    .policies .interior-hero {
+      min-height: calc(100svh - var(--header-h) - var(--policy-hero-top));
+    }
+
+    .policies__hero {
+      align-content: stretch;
+      container-type: inline-size;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(min-content, 1fr) auto;
+      padding-bottom: 8px;
+      row-gap: 16px;
+    }
+
+    .policies__lock {
+      align-self: center;
+      grid-row: 1;
+      justify-self: center;
+      transform: rotate(6deg);
+      width: min(82%, 55vw, clamp(96px, 34svh, 280px));
+    }
+
+    .policies h1 {
+      font-size: min(clamp(24px, 6vw, 44px), 9cqw);
+      margin-bottom: 16px;
+    }
+
+    .policies__hero .intro {
+      margin-top: 0;
     }
   }
 </style>
