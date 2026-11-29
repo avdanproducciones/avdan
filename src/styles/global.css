@@ -103,6 +103,8 @@ h1 em, .footer-title em { font-style: normal; }
 .editorial-link:hover { border-color: var(--accent); color: var(--accent); gap: 28px; }
 .scroll-cue { align-items: center; display: flex; height: 56px; justify-content: center; margin: 54px 0 0 calc((100% - 100vw) / 2); transition: transform .25s ease; width: 100vw; }
 .scroll-cue span { border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); height: 16px; transform: rotate(45deg) translate(-4px, -4px); transition: border-color .25s ease; width: 16px; }
+button.scroll-cue { background: transparent; border: 0; cursor: pointer; padding: 0; }
+button.scroll-cue:focus-visible span { outline: 2px solid currentColor; outline-offset: 6px; color: var(--bone); }
 .scroll-cue:hover { transform: translateY(8px); }
 .scroll-cue:hover span { border-color: var(--accent); }
 

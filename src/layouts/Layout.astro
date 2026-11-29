@@ -113,7 +113,7 @@ const navigation = [
           >Cuéntanos sobre tu proyecto <span aria-hidden="true">↗</span></a
         >
         <a class="footer-cta" href="/policy/" aria-current={currentPath === '/policy/' ? 'page' : undefined}>
-          Política de privacidad <span aria-hidden="true">↗</span>
+          Politicas de privacidad <span aria-hidden="true">↗</span>
         </a>
       </div>
       <div class="footer-external" data-reveal style="--delay:240ms">
@@ -380,15 +380,30 @@ const navigation = [
       menu.querySelector<HTMLElement>("summary")?.focus();
     }
   });
-  function removeObsoleteServicesHash() {
-    if (/^\/servicios\/?$/.test(location.pathname) && location.hash === '#servicios-lista') {
+  document.addEventListener("click", (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest<HTMLButtonElement>("button[data-scroll-to]")
+      : null;
+    const target = button?.dataset.scrollTo && document.getElementById(button.dataset.scrollTo);
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+  });
+
+  function removeSectionHash() {
+    if (!location.hash) return;
+    const matchesSection = Array.from(document.querySelectorAll<HTMLButtonElement>("button[data-scroll-to]"))
+      .some((button) => location.hash === "#" + button.dataset.scrollTo);
+    const obsoleteServicesHash = /^\/servicios\/?$/.test(location.pathname) && location.hash === "#servicios-lista";
+    if (matchesSection || obsoleteServicesHash) {
       history.replaceState(history.state, '', location.pathname + location.search);
     }
   }
 
-  window.addEventListener("hashchange", removeObsoleteServicesHash);
+  window.addEventListener("hashchange", removeSectionHash);
   document.addEventListener("astro:page-load", () => {
-    removeObsoleteServicesHash();
+    removeSectionHash();
     syncHeaderHeight();
     lastScrollY = window.scrollY;
     scrollAnchor = lastScrollY;

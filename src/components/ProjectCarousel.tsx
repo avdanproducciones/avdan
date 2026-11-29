@@ -73,13 +73,22 @@ function ZoomImage({ src, alt, onOutside }: { src: string; alt: string; onOutsid
   );
 }
 
-function GalleryImage({ src, lazy }: { src: string; lazy: boolean }) {
+const galleryImagePositions: Partial<Record<string, string>> = {
+  'seleccion-01': '50% 8%',
+  'matrimonios-04': '50% 0%',
+  'matrimonios-08': '50% 5%',
+  'matrimonios-12': '50% 0%',
+  'matrimonios-15': '50% 20%',
+  'sesiones-04': '50% 5%',
+};
+
+function GalleryImage({ src, lazy, position }: { src: string; lazy: boolean; position?: string }) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
 
   return (
     <span className={`category-dialog__image category-dialog__image--${status}`}>
       {status === 'error' && <span className="category-dialog__image-error">No se pudo cargar la imagen</span>}
-      <img src={thumbnail(src)} srcSet={thumbnailSet(src)} sizes="(max-width: 700px) 90vw, 30vw" alt="" loading={lazy ? 'lazy' : 'eager'} decoding="async" onLoad={() => setStatus('loaded')} onError={() => setStatus('error')} />
+      <img src={thumbnail(src)} srcSet={thumbnailSet(src)} sizes="(max-width: 700px) 90vw, 30vw" style={{ objectPosition: position }} alt="" loading={lazy ? 'lazy' : 'eager'} decoding="async" onLoad={() => setStatus('loaded')} onError={() => setStatus('error')} />
     </span>
   );
 }
@@ -313,7 +322,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
                   setSelectedItem(item);
                 }} aria-label={`Abrir ${item.title}`}>
                   <span className="category-dialog__placeholder" aria-hidden="true">
-                    {item.src ? <GalleryImage src={item.src} lazy={index >= 6} /> : <span>+</span>}
+                    {item.src ? <GalleryImage src={item.src} lazy={index >= 6} position={galleryImagePositions[item.id]} /> : <span>+</span>}
                   </span>
                 </button>
               ))}
