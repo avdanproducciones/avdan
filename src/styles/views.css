@@ -384,3 +384,14 @@ html.reveal-enabled .service-step .service-step__body[data-from] { opacity: 1; t
     min-height: calc(100svh - var(--header-h) - 104px);
   }
 }
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .page.interior-page--contact { --contact-top: clamp(12px, 3svh, 32px); padding-top: var(--contact-top); }
+  .interior-page--contact .interior-hero { min-height: calc(100svh - var(--header-h) - var(--contact-top)); }
+  .interior-page--contact .contact-hero { min-height: 0; }
+  .interior-page--contact .contact-title { margin-block: 0 12px; }
+  .contact-filmstrip { margin-bottom: 12px; }
+  .contact-filmstrip img { height: clamp(48px, calc(100svh - 500px), 178px); }
+  .interior-page--contact .contact-hero .intro { margin-top: 0; }
+  .interior-page--contact .contact-hero__link { margin-top: 12px; }
+}

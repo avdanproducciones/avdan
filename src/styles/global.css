@@ -323,3 +323,14 @@ button.scroll-cue:focus-visible span { outline: 2px solid currentColor; outline-
   .footer-bottom { display: flex; gap: 20px; }
   .footer-bottom small { font-size: 9px; }
 }
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .site-footer {
+    gap: 20px clamp(20px, 5vw, 48px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 32px clamp(20px, 5vw, 48px) 20px;
+  }
+
+  .footer-title { margin-top: 0; }
+  .footer-contact, .footer-external { padding-top: 0; }
+}

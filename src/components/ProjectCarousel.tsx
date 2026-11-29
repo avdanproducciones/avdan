@@ -112,14 +112,12 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
   const animateNextItem = useRef(false);
   const historyPending = useRef(false);
   const selectedGalleryEntry = useRef<GalleryHistory | undefined>(undefined);
-  const [galleryScrolled, setGalleryScrolled] = useState(false);
 
   useEffect(() => {
     if (!selectedCategory) return;
     const node = dialogContentRef.current;
     if (node) {
       node.scrollTop = 0;
-      setGalleryScrolled(false);
       setSwipeHint(selectedCategory.items.length > 6 && node.scrollHeight > node.clientHeight + 8);
     }
   }, [selectedCategory]);
@@ -362,11 +360,8 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
       {selectedCategory && typeof document !== 'undefined' && createPortal(
         <div className="category-dialog" role="dialog" aria-modal="true" aria-labelledby="category-dialog-title" onClick={closeGalleryLayer}>
           <button className="item-dialog__nav item-dialog__nav--previous category-dialog__side" type="button" onClick={(event) => { event.stopPropagation(); moveCategory(-1); }} aria-label="Categoría anterior"><span aria-hidden="true">‹</span></button>
-          <div className="category-dialog__content" ref={dialogContentRef} onScroll={(event) => {
-            setGalleryScrolled(event.currentTarget.scrollTop > 0);
-            if (swipeHint) setSwipeHint(false);
-          }} onClick={(event) => event.stopPropagation()}>
-            <header className={`category-dialog__header${galleryScrolled ? ' is-scrolled' : ''}`}>
+          <div className="category-dialog__content" ref={dialogContentRef} onScroll={() => swipeHint && setSwipeHint(false)} onClick={(event) => event.stopPropagation()}>
+            <header className="category-dialog__header">
               <h3 id="category-dialog-title">{selectedCategory.name}</h3>
               <button className="category-dialog__close" type="button" onClick={closeGalleryLayer} aria-label="Cerrar galería">
                 <span aria-hidden="true">×</span>
