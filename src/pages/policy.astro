@@ -1,56 +1,129 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import '../styles/views.css';
+import Layout from "../layouts/Layout.astro";
+import "../styles/views.css";
 ---
 
 <Layout title="Políticas de privacidad y condiciones de servicios">
   <article class="page interior-page policies">
     <header class="interior-hero">
-      <div class="hero-copy">
-        <h1>
-          Politicas de <span class="idea-highlight">privacidad</span>
-        </h1>
-        <p class="intro">Cómo usamos los datos que compartes con AVDAN Producciones y cómo se acuerdan las condiciones de cada proyecto.</p>
+      <div class="hero-copy policies__hero">
+        <div>
+          <h1>
+            Politicas de <span class="idea-highlight">privacidad</span>
+          </h1>
+          <p class="intro">
+            Cómo usamos los datos que compartes con AVDAN Producciones y cómo se
+            acuerdan las condiciones de cada proyecto.
+          </p>
+        </div>
+        <img
+          class="policies__lock"
+          src="/media/privacy-lock.svg"
+          width="216"
+          height="216"
+          alt=""
+        />
       </div>
-      <button type="button" class="scroll-cue" data-scroll-to="privacidad" aria-controls="privacidad" aria-label="Bajar a la política de privacidad">
+      <button
+        type="button"
+        class="scroll-cue"
+        data-scroll-to="privacidad"
+        aria-controls="privacidad"
+        aria-label="Bajar a la política de privacidad"
+      >
         <span aria-hidden="true"></span>
       </button>
     </header>
 
     <section class="about-story about-story__copy" aria-labelledby="privacidad">
-      <h2 class="service-path__heading" id="privacidad">Politicas de <span class="idea-highlight">privacidad</span></h2>
+      <h2 class="service-path__heading" id="privacidad">
+        Politicas de <span class="idea-highlight">privacidad</span>
+      </h2>
       <h3>Datos de contacto y del proyecto</h3>
-      <p>Cuando nos escribes, usamos los datos que compartes, como tu nombre, correo, teléfono y detalles del proyecto, para responder tu consulta, preparar una cotización y coordinar el servicio si lo contratas.</p>
+      <p>
+        Cuando nos escribes, usamos los datos que compartes, como tu nombre,
+        correo, teléfono y detalles del proyecto, para responder tu consulta,
+        preparar una cotización y coordinar el servicio si lo contratas.
+      </p>
       <h3>Videos y plataformas externas</h3>
-      <p>El sitio carga contenido de YouTube para mostrar el video de portada y reproducir los videos del portafolio. Cuando se carga ese contenido o cuando abres enlaces a Instagram, YouTube o WhatsApp, esas plataformas aplican sus propias políticas de privacidad.</p>
+      <p>
+        El sitio carga contenido de YouTube para mostrar el video de portada y
+        reproducir los videos del portafolio. Cuando se carga ese contenido o
+        cuando abres enlaces a Instagram, YouTube o WhatsApp, esas plataformas
+        aplican sus propias políticas de privacidad.
+      </p>
       <h3>Consultas sobre tus datos</h3>
-      <p>Para consultar qué datos nos has compartido o solicitar acceso, corrección o eliminación, <a class="policy-email" href="mailto:avdan.producciones@gmail.com">escríbenos por correo <span aria-hidden="true">↗</span></a>.</p>
+      <p>
+        Para consultar qué datos nos has compartido o solicitar acceso,
+        corrección o eliminación,{" "}
+        <a class="policy-email" href="mailto:avdan.producciones@gmail.com">
+          escríbenos por correo <span aria-hidden="true">↗</span>
+        </a>
+        .
+      </p>
     </section>
 
     <section class="about-story about-story__copy" aria-labelledby="servicios">
-      <h2 class="service-path__heading" id="servicios">Condiciones de <span class="idea-highlight">servicios</span></h2>
+      <h2 class="service-path__heading" id="servicios">
+        Condiciones de <span class="idea-highlight">servicios</span>
+      </h2>
       <h3>Cotización y reserva</h3>
-      <p>El alcance, el precio, la fecha y las condiciones de reserva y pago se definen para cada proyecto en la cotización o el acuerdo correspondiente.</p>
+      <p>
+        El alcance, el precio, la fecha y las condiciones de reserva y pago se
+        definen para cada proyecto en la cotización o el acuerdo
+        correspondiente.
+      </p>
       <h3>Cambios, cancelaciones y entregas</h3>
-      <p>Los plazos, formatos de entrega, revisiones y condiciones para reprogramar o cancelar se rigen por el acuerdo de cada proyecto.</p>
+      <p>
+        Los plazos, formatos de entrega, revisiones y condiciones para
+        reprogramar o cancelar se rigen por el acuerdo de cada proyecto.
+      </p>
       <h3>Uso y publicación del material</h3>
-      <p>El uso de las fotografías y los videos entregados, así como su posible publicación en el portafolio o en redes sociales, se define según el acuerdo y las autorizaciones aplicables.</p>
+      <p>
+        El uso de las fotografías y los videos entregados, así como su posible
+        publicación en el portafolio o en redes sociales, se define según el
+        acuerdo y las autorizaciones aplicables.
+      </p>
     </section>
 
     <footer class="about-story about-story__copy policies__closing">
-      <p>En AVDAN cuidamos los datos que nos confías y queremos que tengas una buena experiencia desde el primer contacto hasta la entrega. Si tienes dudas sobre tu privacidad o sobre las condiciones de tu proyecto, puedes escribirnos.</p>
+      <p>
+        En AVDAN cuidamos los datos que nos confías y queremos que tengas una
+        buena experiencia desde el primer contacto hasta la entrega. Si tienes
+        dudas sobre tu privacidad o sobre las condiciones de tu proyecto, puedes
+        escribirnos.
+      </p>
     </footer>
   </article>
 </Layout>
 
 <style>
+  .policies__hero {
+    --lock-column: clamp(58px, 24vw, 296px);
+    align-content: center;
+    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--lock-column);
+    column-gap: clamp(16px, 3vw, 48px);
+  }
+
+  .policies__lock {
+    align-self: start;
+    display: block;
+    height: auto;
+    justify-self: start;
+    transform: translate(-40px, 16px) rotate(6deg);
+    width: 68%;
+  }
+
   .policies h1 {
     max-width: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .policies .hero-copy h1 {
-      animation: contact-title-arrival .7s cubic-bezier(.22, .75, .22, 1) both;
+      animation: contact-title-arrival 0.7s cubic-bezier(0.22, 0.75, 0.22, 1)
+        both;
     }
   }
 
@@ -72,7 +145,7 @@ import '../styles/views.css';
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    transition: color .25s ease;
+    transition: color 0.25s ease;
   }
 
   .policy-email:hover,
@@ -82,7 +155,7 @@ import '../styles/views.css';
 
   .policy-email span {
     display: inline-block;
-    transition: transform .25s ease;
+    transition: transform 0.25s ease;
   }
 
   .policy-email:is(:hover, :focus-visible) span {
@@ -97,6 +170,18 @@ import '../styles/views.css';
 
     .policy-email:is(:hover, :focus-visible) span {
       transform: none;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .policies__hero {
+      grid-template-columns: minmax(0, 1fr) clamp(84px, 28vw, 180px);
+      column-gap: 12px;
+    }
+
+    .policies__lock {
+      transform: translateY(-12px) rotate(6deg);
+      width: 100%;
     }
   }
 

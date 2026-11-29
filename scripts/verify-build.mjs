@@ -66,6 +66,7 @@ assert.equal((sitemap.match(/<loc>/g) ?? []).length, preview ? 0 : routes.length
 const robots = readFileSync('dist/robots.txt', 'utf8');
 assert.ok(robots.includes(preview ? 'Disallow: /' : 'Sitemap: https://avdan-bay.vercel.app/sitemap.xml'));
 const notFound = readFileSync('dist/404.html', 'utf8');
+assert.doesNotMatch(notFound, /class="loading-screen"|<script data-loading-screen/);
 assert.match(notFound, /content="noindex, nofollow"/);
 assert.doesNotMatch(notFound, /rel="canonical"/);
 const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
