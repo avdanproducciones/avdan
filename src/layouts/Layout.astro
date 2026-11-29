@@ -10,9 +10,10 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  showLoadingScreen?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, showLoadingScreen = true } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 const description = Astro.props.description ?? pageDescriptions[currentPath] ?? pageDescriptions['/'];
 const noindex = Astro.props.noindex || isPreview;
@@ -62,7 +63,7 @@ const navigation = [
     <ClientRouter />
   </head>
   <body data-page={currentPath}>
-    <LoadingScreen />
+    {showLoadingScreen && <LoadingScreen />}
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <div class="site-header__inner">

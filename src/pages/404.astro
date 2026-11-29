@@ -2,7 +2,7 @@
 import '../styles/views.css';
 import Layout from '../layouts/Layout.astro';
 ---
-<Layout title="Página no encontrada" description="La página solicitada no existe. Vuelve al portafolio de AVDAN Producciones." noindex>
+<Layout title="Página no encontrada" description="La página solicitada no existe. Vuelve al portafolio de AVDAN Producciones." noindex showLoadingScreen={false}>
   <section class="page interior-page not-found">
     <div class="not-found__heading">
       <div class="not-found__title">
@@ -53,6 +53,24 @@ import Layout from '../layouts/Layout.astro';
     font-size: clamp(16px, 2vw, 20px);
     margin-top: 16px;
     min-height: 44px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .not-found__title,
+    .not-found__camera,
+    .not-found > p,
+    .not-found__return {
+      animation: rise-in .7s ease var(--entry-delay, 0s) both;
+    }
+
+    .not-found__camera {
+      --entry-delay: .1s;
+      transform: none;
+      rotate: 6deg;
+    }
+
+    .not-found > p { --entry-delay: .2s; }
+    .not-found__return { --entry-delay: .3s; }
   }
 
   @media (max-width: 700px) {
