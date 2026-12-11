@@ -248,7 +248,7 @@ const videos = [
         </button>
         <div
           class="portfolio-slot-dialog__preview"
-          aria-label={`Previsualizacion de ${video.title.toLowerCase()}`}
+          aria-label={`Previsualización de ${video.title.toLowerCase()}`}
         >
           <iframe
             title={video.title}
@@ -315,7 +315,7 @@ const videos = [
         }
         trigger.addEventListener("click", () => {
           loadVideo(dialog);
-          dialog.showModal();
+          openSlotDialog(dialog);
         });
         dialog.addEventListener("close", () => stopVideo(dialog));
         close.addEventListener("click", () => dialog.close());
@@ -349,7 +349,23 @@ const videos = [
     if (!next || next === current) return;
     current.close();
     loadVideo(next);
-    next.showModal();
+    openSlotDialog(next);
+  };
+
+  // Abre el popup solo cuando la foto ya está decodificada, para que no aparezca en blanco.
+  const openSlotDialog = (dialog: HTMLDialogElement) => {
+    const img = dialog.querySelector<HTMLImageElement>("img");
+    if (!img) {
+      dialog.showModal();
+      return;
+    }
+    img.loading = "eager";
+    const ready = img.complete && img.naturalWidth > 0 ? Promise.resolve() : img.decode();
+    ready
+      .catch(() => undefined)
+      .then(() => {
+        if (dialog.isConnected && !dialog.open) dialog.showModal();
+      });
   };
 
   // Las fotos del tendedero se "revelan" al entrar en pantalla.
@@ -417,7 +433,7 @@ const videos = [
         item.style.setProperty("--drop", `${curveY(x).toFixed(1)}px`);
       });
       // Corrige cualquier desfase real entre el hilo y la parte superior de cada foto.
-      // Extremos un poco mas arriba (tocan el hilo) y centrales un poco mas abajo.
+      // Extremos un poco más arriba (tocan el hilo) y centrales un poco más abajo.
       items.forEach((item) => {
         const itemBox = item.getBoundingClientRect();
         const x = Math.min(

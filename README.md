@@ -1,86 +1,78 @@
-# AVDAN
+# AVDAN Producciones
 
-Sitio web estático para AVDAN, desarrollado con Astro, TypeScript y React.
+Sitio web del portafolio de AVDAN Producciones, dedicado a fotografía y producción audiovisual para eventos, matrimonios y sesiones.
 
-## Páginas
+Sitio estático construido con [Astro](https://astro.build), [React](https://react.dev) y TypeScript.
 
-- Portafolio
-- Servicios
-- Acerca de
-- Contacto
+## Características
 
-## Tecnologías
-
-- Astro
-- TypeScript
-- React
-- npm
-
-## Tipografías
-
-El sitio usa Akira Expanded para titulares y Montserrat para texto. Montserrat se sirve localmente desde `public/fonts/` y se distribuye bajo la licencia incluida en `public/fonts/montserrat-OFL.txt`.
-
-`npm run dev` y `npm run build` generan automáticamente fuentes WOFF2 con caracteres latinos y miniaturas AVIF adaptables en `public/media/optimized/`. Los tamaños y portadas de categorías se configuran en `src/data/image-config.json`; las categorías tienen recortes 4:3 propios. Los originales se conservan para la ampliación. Para regenerarlos manualmente, ejecuta `npm run optimize:media`. Los archivos generados se excluyen de Git y se reutilizan mientras no cambien los originales, la configuración o el generador.
-
-El video principal carga YouTube automáticamente después de pintar la portada local y solicita reproducción sin sonido; el botón permite activarlo. Su API de control se inicia después de cargar el iframe. Los demás videos se cargan al pulsar reproducir. La CSP con hashes se genera durante la compilación de Astro; verifica siempre con `build` y `preview`. La última revisión está en `AUDITORIA-PAGESPEED.md`.
+- Portafolio por categorías con galería, zoom y navegación por teclado y gestos táctiles.
+- Imágenes responsivas en AVIF y fuentes WOFF2 generadas automáticamente.
+- El video principal de la portada se reproduce en silencio al entrar; los demás se cargan al pulsar reproducir.
+- Política de seguridad de contenido (CSP) con hashes generada en la compilación.
 
 ## Requisitos
 
-- Node.js `22.23.4` o superior
-- npm `9.6.5` o superior
+- Node.js 22.23.4 o superior
+- npm 9.6.5 o superior
 
 ## Instalación
 
-```powershell
+```bash
+git clone <url-del-repositorio>
+cd avdan
 npm install
 ```
 
-## Comandos
+## Uso
 
-Iniciar el servidor de desarrollo:
-
-```powershell
-npm run dev
+```bash
+npm run dev       # servidor de desarrollo
+npm run build     # compilación estática en dist/
+npm run preview   # sirve la compilación para revisarla
+npm run check     # verificación de tipos con astro check
 ```
 
-Comprobar el proyecto:
+`npm run dev` y `npm run build` generan antes las miniaturas y fuentes con `optimize:media`. Para regenerarlas manualmente, ejecuta `npm run optimize:media`.
 
-```powershell
-npm run check
-```
+Después de compilar, puedes verificar metadatos, recursos y configuración de seguridad con:
 
-Generar la compilación:
-
-```powershell
-npm run build
-```
-
-Verificar metadatos y recursos generados (después de compilar):
-
-```powershell
+```bash
 node scripts/verify-build.mjs
 node scripts/verify-preview.mjs
 ```
 
-El dominio público está configurado en `astro.config.mjs` y `src/data/site.ts`.
-Los builds con `VERCEL_ENV=preview` generan `noindex` y robots restrictivo.
-Las cabeceras de `vercel.json` se aplican en Vercel, no en `astro preview`.
-Consulta `AUDITORIA.md` para resultados y límites de la revisión.
+## Agregar un proyecto
 
-Previsualizar la compilación:
+1. Copia la foto en `public/media/projects/` en formato `.webp`, por ejemplo `eventos-40.webp`.
+2. Agrega una entrada en `src/data/projects.ts` con la función `photo(categoría, nombre-del-archivo, título)`.
+3. Para usarla como portada de su categoría, márcala en el conjunto `previews` de `src/data/projects.ts` y agrégala a `categoryCovers` en `src/data/image-config.json`.
 
-```powershell
-npm run preview
-```
+Los videos de YouTube se configuran en `src/components/PortfolioSlots.astro` y en `src/pages/index.astro`.
 
 ## Estructura
 
 ```text
 src/
-├── components/   Componentes de la interfaz
-├── data/         Datos de los proyectos
-├── layouts/      Layout compartido
-├── pages/        Páginas del sitio
-├── styles/       Estilos globales
+├── components/   Componentes de Astro y React
+├── data/         Proyectos, datos del sitio y configuración de imágenes
+├── layouts/      Layout base con cabecera, navegación y pie
+├── pages/        Una página por ruta
+├── scripts/      Zoom y gestos táctiles
+├── styles/       Hojas de estilo
 └── types/        Tipos de TypeScript
+public/           Archivos estáticos: fuentes, logos y medios
+scripts/          Generación de medios y verificación de la compilación
 ```
+
+## Despliegue
+
+El sitio está pensado para desplegarse en [Vercel](https://vercel.com). Las cabeceras de seguridad están en `vercel.json`.
+
+El dominio público se configura en `astro.config.mjs` y `src/data/site.ts`. Las compilaciones de preview (`VERCEL_ENV=preview`) se marcan como `noindex` y no se indexan.
+
+## Licencia
+
+Proyecto privado de AVDAN Producciones. Todos los derechos reservados.
+
+La tipografía Montserrat se distribuye bajo la [SIL Open Font License](public/fonts/montserrat-OFL.txt).

@@ -68,12 +68,27 @@ const buildCategories = (projects: Project[]): ProjectCategory[] => {
 
 function ZoomImage({ src, alt, onOutside }: { src: string; alt: string; onOutside: () => void }) {
   const frameRef = useRef<HTMLDivElement>(null);
+  // Muestra la foto anterior hasta que la nueva esté decodificada: evita el destello en blanco.
+  const [shown, setShown] = useState<string | undefined>(undefined);
 
   useEffect(() => (frameRef.current ? attachZoom(frameRef.current, onOutside) : undefined), []);
 
+  useEffect(() => {
+    let cancelled = false;
+    const preload = new Image();
+    preload.src = src;
+    const ready = preload.decode ? preload.decode() : Promise.resolve();
+    ready.catch(() => undefined).then(() => {
+      if (!cancelled) setShown(src);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+
   return (
     <div className="zoom-frame" ref={frameRef}>
-      <img src={src} alt={alt} />
+      {shown && <img src={shown} alt={alt} />}
     </div>
   );
 }
@@ -271,7 +286,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
   if (categories.length === 0) {
     return (
       <div className="carousel-empty" role="status">
-        <p className="empty-title">Estamos preparando una seleccion de trabajos para compartir contigo.</p>
+        <p className="empty-title">Estamos preparando una selección de trabajos para compartir contigo.</p>
       </div>
     );
   }
@@ -407,7 +422,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
                 <span aria-hidden="true">‹</span>
               </button>
               {selectedItem.src ? (
-                <ZoomImage key={selectedItem.id} src={selectedItem.src} alt={selectedItem.title} onOutside={closeGalleryLayer} />
+                <ZoomImage src={selectedItem.src} alt={selectedItem.title} onOutside={closeGalleryLayer} />
               ) : (
                 <div className="portfolio-slot-dialog__preview" aria-hidden="true">
                   <span>+</span>

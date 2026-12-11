@@ -59,7 +59,8 @@ import Layout from '../layouts/Layout.astro';
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const flightDuration = 2000;
-    const lightPause = 500;
+    // La luz se enciende en el mismo instante en que el foco aterriza y suena el impacto.
+    const lightPause = 0;
     const flickerDuration = 350;
     const firstImpactOffset = .325;
     const impactAfterTitle = 40;
