@@ -97,7 +97,7 @@ const navigation = [
         </details>
       </div>
     </header>
-    <main id="contenido" class="main--background-light" tabindex="-1" transition:animate="fade">
+    <main id="contenido" class="main--background-light" tabindex="-1" transition:animate="none">
       <div class="darkroom-light" aria-hidden="true"></div>
       <slot />
     </main>
@@ -114,7 +114,7 @@ const navigation = [
           >Cuéntanos sobre tu proyecto <span aria-hidden="true">↗</span></a
         >
         <a class="footer-cta" href="/policy/" aria-current={currentPath === '/policy/' ? 'page' : undefined}>
-          Politicas de privacidad <span aria-hidden="true">↗</span>
+          Políticas de privacidad <span aria-hidden="true">↗</span>
         </a>
       </div>
       <div class="footer-external" data-reveal style="--delay:240ms">
@@ -277,6 +277,13 @@ const navigation = [
   document.addEventListener("astro:before-swap", () => {
     revealObserver?.disconnect();
     repeatObserver?.disconnect();
+  });
+  // Durante el cambio de página se oculta la capa roja y el grano para que no se vean sobre la navbar.
+  document.addEventListener("astro:before-swap", () => {
+    document.documentElement.classList.add("is-navigating");
+  });
+  document.addEventListener("astro:page-load", () => {
+    document.documentElement.classList.remove("is-navigating");
   });
 
   const syncHeaderHeight = () => {
